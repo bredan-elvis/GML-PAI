@@ -545,18 +545,19 @@
       .card-editorial > * + * { margin-top: 8px !important; }
 
       /* Page 1: 6 Political Axes tight & vivid */
-      #res-axes-bars > * + * { margin-top: 9px !important; }
-      #res-axes-bars > div { break-inside: avoid; page-break-inside: avoid; }
-      #res-axes-bars .h-6 { height: 20px !important; }
+      #res-tug-bars > * + * { margin-top: 9px !important; }
+      #res-tug-bars > div { break-inside: avoid; page-break-inside: avoid; }
+      #res-tug-bars .h-6 { height: 20px !important; }
 
       /* Page 2: Closest Political Parties cleanly grouped, zero 1-line orphan */
       #res-parties-card { break-before: page; page-break-before: always; }
-      #res-parties-list > * + * { margin-top: 7px !important; }
-      #res-parties-list > div { padding: 9px 12px !important; break-inside: avoid; page-break-inside: avoid; }
+      #res-party-list > * + * { margin-top: 7px !important; }
+      #res-party-list > div { padding: 9px 12px !important; break-inside: avoid; page-break-inside: avoid; }
       #res-tier3-card { break-inside: avoid; page-break-inside: avoid; }
 
       /* Page 3: Global Matches compact 3-col grid + Deep Psychometric Panel */
       #res-global-card { break-before: page; page-break-before: always; }
+      #res-global-card .card-editorial, #res-global-card { padding: 10px 14px !important; }
       #global-matches-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
       #global-matches-grid > div { padding: 7px 9px !important; break-inside: avoid; page-break-inside: avoid; }
 
@@ -564,8 +565,8 @@
       #res-advanced-panel > * + * { margin-top: 10px !important; }
       #res-adv-top-grid { display: grid !important; grid-template-columns: 5fr 7fr !important; gap: 10px !important; break-inside: avoid; }
       #res-radar-wrap { height: 195px !important; }
-      #res-latent-table { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
-      #res-latent-table > div { padding: 8px 10px !important; break-inside: avoid; page-break-inside: avoid; margin-top: 0 !important; }
+      #res-axes-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+      #res-axes-grid > div { padding: 8px 10px !important; break-inside: avoid; page-break-inside: avoid; margin-top: 0 !important; }
     }
   </style>
 </head>
@@ -855,7 +856,7 @@
       </div>
 
       <!-- YOUR CLOSEST POLITICAL PARTIES (LOCAL COUNTRY) -->
-      <div class="card-editorial rounded-2xl p-5 sm:p-7 space-y-5">
+      <div id="res-parties-card" class="card-editorial rounded-2xl p-5 sm:p-7 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-hairline">
           <div>
             <h3 id="lbl-parties-title" class="font-editorial text-xl sm:text-2xl font-semibold text-ink">Your Closest Political Parties</h3>
@@ -883,7 +884,7 @@
       </div>
 
       <!-- WHO WOULD I VOTE FOR GLOBALLY? (Interactive 8-Region World Map + 148-Country Explorer) -->
-      <div class="card-editorial rounded-2xl p-5 sm:p-7 space-y-5">
+      <div id="res-global-card" class="card-editorial rounded-2xl p-5 sm:p-7 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-2 border-b border-hairline">
           <div>
             <h3 id="lbl-global-title" class="font-editorial text-xl sm:text-2xl font-semibold text-ink">Who Would You Vote For Globally?</h3>
