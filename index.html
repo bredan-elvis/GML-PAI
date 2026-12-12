@@ -518,22 +518,54 @@
       .lg\:col-span-5 { grid-column: span 5 / span 5; }
       .lg\:col-span-7 { grid-column: span 7 / span 7; }
     }
-    /* === Publication-Grade Full-Color Print / PDF Report === */
+    /* === Publication-Grade Full-Color Print / PDF Report (Compact 3-4 Pages) === */
     .print-only { display: none; }
     @media print {
-      @page { margin: 12mm; size: A4 portrait; }
+      @page { margin: 9mm 10mm; size: A4 portrait; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-      body { background: #FFFFFF !important; color: #161616 !important; }
-      main { padding: 0 !important; max-width: 100% !important; }
+      html, body { background: #FFFFFF !important; color: #161616 !important; font-size: 11px !important; line-height: 1.35 !important; }
+      main { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
       header, footer, #toast, .no-print, #res-shared-banner,
       #btn-download-card, #btn-copy-link, #btn-print-pdf, #btn-retake,
       #btn-toggle-advanced, #btn-export-json, #res-country-switch,
-      #global-country-search, #global-region-pills, #res-extended-bar { display: none !important; }
-      .print-only { display: flex !important; }
-      #res-advanced-panel { display: block !important; border-top: 1px solid #E6E2DA !important; }
-      .card-editorial, .rounded-2xl { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
-      #view-results { display: block !important; max-width: 100% !important; }
+      #global-country-search, #global-region-pills, #res-extended-bar,
+      #world-region-svg, #world-map-wrap { display: none !important; }
+      .print-only { display: flex !important; margin-bottom: 8px !important; padding-bottom: 6px !important; }
       #view-setup, #view-quiz, #view-method { display: none !important; }
+      #view-results { display: block !important; max-width: 100% !important; }
+      #view-results > * + * { margin-top: 10px !important; }
+
+      /* Compact Hero Banner so Page 1 holds Masthead + Hero + all 6 Political Axes */
+      #res-hero-card { padding: 14px 18px !important; border-radius: 12px !important; break-inside: avoid; }
+      #res-archetype-title { font-size: 26px !important; line-height: 1.15 !important; margin: 2px 0 !important; }
+      #res-archetype-summary { font-size: 11.5px !important; line-height: 1.4 !important; }
+
+      /* Compact editorial cards: DO NOT put break-inside:avoid on huge multi-item wrappers */
+      .card-editorial { padding: 12px 16px !important; border-radius: 12px !important; box-shadow: none !important; border: 1px solid #DCD7CE !important; }
+      .card-editorial > * + * { margin-top: 8px !important; }
+
+      /* Page 1: 6 Political Axes tight & vivid */
+      #res-axes-bars > * + * { margin-top: 9px !important; }
+      #res-axes-bars > div { break-inside: avoid; page-break-inside: avoid; }
+      #res-axes-bars .h-6 { height: 20px !important; }
+
+      /* Page 2: Closest Political Parties cleanly grouped, zero 1-line orphan */
+      #res-parties-card { break-before: page; page-break-before: always; }
+      #res-parties-list > * + * { margin-top: 7px !important; }
+      #res-parties-list > div { padding: 9px 12px !important; break-inside: avoid; page-break-inside: avoid; }
+      #res-tier3-card { break-inside: avoid; page-break-inside: avoid; }
+
+      /* Page 3: Global Matches compact 3-col grid + Deep Psychometric Panel */
+      #res-global-card { break-before: page; page-break-before: always; }
+      #global-matches-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+      #global-matches-grid > div { padding: 7px 9px !important; break-inside: avoid; page-break-inside: avoid; }
+
+      #res-advanced-panel { display: block !important; padding: 12px 16px !important; border-top: none !important; }
+      #res-advanced-panel > * + * { margin-top: 10px !important; }
+      #res-adv-top-grid { display: grid !important; grid-template-columns: 5fr 7fr !important; gap: 10px !important; break-inside: avoid; }
+      #res-radar-wrap { height: 195px !important; }
+      #res-latent-table { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+      #res-latent-table > div { padding: 8px 10px !important; break-inside: avoid; page-break-inside: avoid; margin-top: 0 !important; }
     }
   </style>
 </head>
@@ -863,7 +895,7 @@
         </div>
 
         <!-- Stylized Interactive 8-Region World Map SVG -->
-        <div class="rounded-xl bg-alabaster border border-hairline p-3 sm:p-4 overflow-hidden">
+        <div id="world-map-wrap" class="rounded-xl bg-alabaster border border-hairline p-3 sm:p-4 overflow-hidden">
           <svg id="world-region-svg" viewBox="0 0 920 390" class="w-full h-auto select-none" role="img" aria-label="Interactive 8-Region World Map">
             <!-- Subtle ocean grid lines -->
             <line x1="0" y1="195" x2="920" y2="195" stroke="#E6E2DA" stroke-dasharray="4 4" stroke-width="1"/>
@@ -939,10 +971,10 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div id="res-adv-top-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-5 border border-hairline rounded-xl p-4 bg-alabaster/30">
               <h4 class="text-xs font-bold uppercase tracking-wider text-stonewarm mb-2">6D Radar vs. #1 Matched Party</h4>
-              <div class="relative h-72 w-full">
+              <div id="res-radar-wrap" class="relative h-72 w-full">
                 <div id="radar-chart" class="w-full h-full flex items-center justify-center"></div>
               </div>
             </div>
@@ -2556,8 +2588,21 @@
       } else if (r.tier3.m1.status === "EXEMPT_NON_PARTISAN") {
         t3Html += `<div class="p-3.5 rounded-xl bg-alabaster border border-hairline text-xs text-stonewarm">Non-partisan respondent &mdash; affective polarization warmth items exempted.</div>`;
       }
+      const M5_TOPIC_LABELS = {
+        "M5-01": "AI in Public Benefits (Human Review vs. Automation)",
+        "M5-02": "Election Deepfakes (Strict Rules vs. Open Expression)",
+        "M5-03": "Aging Population Care (Public Support vs. Private)",
+        "M5-04": "Carbon Border Tariffs (Climate Rules vs. Lower Prices)",
+        "M5-05": "Gene-Therapy Access (Public Licensing vs. Patents)",
+        "M5-06": "Critical Minerals & Chips (Domestic Stock vs. Open Trade)",
+        "M5-07": "Climate-Displaced Housing (Public Aid vs. Market)",
+        "M5-08": "Domestic Chips & Green Tech Subsidies",
+        "M5-09": "Foreign Ownership of Critical Infrastructure",
+        "M5-10": "New Nuclear Power for Clean Energy & Data Hubs",
+        "M5-11": "Farm Climate Rules vs. Food Prices",
+      };
       if (r.tier3.m5.length) {
-        t3Html += `<div class="space-y-2 pt-1">${r.tier3.m5.map(m => `<div class="flex justify-between items-center gap-3 py-1 border-b border-hairline last:border-0"><span class="text-ink">${escapeHtml(m.high)}</span><span class="font-mono font-bold text-ink shrink-0">${m.score}/100</span></div>`).join("")}</div>`;
+        t3Html += `<div class="space-y-1.5 pt-1"><div class="text-[11px] font-bold uppercase tracking-wider text-stonewarm">Frontier Policy Positions</div>${r.tier3.m5.map(m => `<div class="flex justify-between items-center gap-3 py-1 border-b border-hairline last:border-0"><span class="text-ink">${escapeHtml(M5_TOPIC_LABELS[m.id] || m.high)}</span><span class="font-mono font-bold text-ink shrink-0">${m.score}/100</span></div>`).join("")}</div>`;
       }
       t3.innerHTML = t3Html;
       document.getElementById("res-tier3-card").classList.toggle("hidden", !t3Html);
