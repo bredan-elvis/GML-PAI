@@ -266,8 +266,12 @@ def verify_parties(data: dict) -> None:
         v = p["v"]
         se = p["se"]
         assert len(v) == 6 and len(se) == 6, f"Bad vector length on {p['id']}"
+        is_c6p = bool(p.get("c6p", False))
         for idx in range(6):
-            assert math.isfinite(v[idx]), f"Non-finite v[{idx}] on {p['id']}"
+            if idx == 5 and is_c6p:
+                assert v[idx] is None, f"Expected v[5] is None on c6p party {p['id']}, got {v[idx]}"
+            else:
+                assert v[idx] is not None and math.isfinite(v[idx]), f"Non-finite v[{idx}] on {p['id']}"
             assert math.isfinite(se[idx]) and se[idx] > 0.0, f"Invalid se[{idx}]={se[idx]} on {p['id']}"
         if p.get("c6p", False):
             c6_proxy += 1
@@ -283,7 +287,7 @@ def verify_parties(data: dict) -> None:
     assert gps_bridged == 239, f"Expected 239 GPS-2019 bridged parties, got {gps_bridged}"
     print(
         f"[PASS] 2. Party Library (805 parties / 144 countries: 645 6-axis across 117 countries "
-        f"[406 CHES + 239 GPS-2019 bridged], 160 5-axis masked, 0 NaNs, all SE > 0)"
+        f"[406 CHES + 239 GPS-2019 bridged], 160 5-axis masked (v[5]=null), 0 NaNs, all SE > 0)"
     )
 
 

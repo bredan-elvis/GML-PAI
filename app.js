@@ -689,6 +689,7 @@
     globalRegion: "ALL",
     globalSearch: "",
     friendProfile: null,
+    shortcutsEnabled: true,
     viewingShared: false,
     answerOrder: [],
     showFlaggedMatches: false,
@@ -1747,7 +1748,7 @@
     const tr = t();
     const topPartyC6Excl = Boolean(topParty && topParty.c6p);
     const userVals = r.theta6.map(v => Number(Math.max(0, Math.min(100, 50 + 14.2857 * v)).toFixed(1)));
-    const partyVals = topParty ? topParty.v.map(v => Number(Math.max(0, Math.min(100, 50 + 14.2857 * v)).toFixed(1))) : null;
+    const partyVals = topParty ? topParty.v.map(v => (typeof v === "number" && Number.isFinite(v)) ? Number(Math.max(0, Math.min(100, 50 + 14.2857 * v)).toFixed(1)) : 50) : null;
     const friendVals = friendProfile ? friendProfile.theta6.map(v => Number(Math.max(0, Math.min(100, 50 + 14.2857 * v)).toFixed(1))) : null;
     const partyShort = topParty ? (topParty.p.length > 14 ? topParty.p.slice(0, 13) + "…" : topParty.p) : "";
     const partyLbl = topParty ? `#1: ${partyShort}${topPartyC6Excl ? " (5-ax)" : ""}` : "";
@@ -2390,7 +2391,8 @@
   }
 
   function encodeShareHash(report) {
-    // v6.8 compact 39-byte binary struct -> 52 Base64URL chars (full covPost6 90% CI parity)
+    // v7.2.0 high-precision 60/63-byte binary struct (0xC0 header -> 80/84 Base64URL chars)
+    // Eliminates archetype boundary quantization flips (theta6 0.000125 SD, se6/rij 0.0001)
     const hCode = report.hygiene && report.hygiene.status === "FLAGGED_INVALID_OR_GAMING" ? 2
       : (report.hygiene && report.hygiene.status === "CAUTION_REVIEW" ? 1 : 0);
     const hasCov = Boolean(report.covPost6 && Array.isArray(report.covPost6) && report.covPost6.length === 6);
@@ -2398,9 +2400,9 @@
       ? report.salienceWeights
       : (Array.isArray(state.salienceWeights) && state.salienceWeights.length === 6 ? state.salienceWeights : [1, 1, 1, 1, 1, 1]);
     const hasCustomSal = sw.some(w => Math.abs(Number(w) - 1.0) > 0.01);
-    const buf = new Uint8Array(hasCustomSal ? 42 : 39);
+    const buf = new Uint8Array(hasCustomSal ? 63 : 60);
     const dv = new DataView(buf.buffer);
-    buf[0] = 0x80 | ((hCode & 3) << 2) | (hasCov ? 2 : 0) | (hasCustomSal ? 1 : 0);
+    buf[0] = 0xC0 | ((hCode & 3) << 2) | (hasCov ? 2 : 0) | (hasCustomSal ? 1 : 0);
     const cc = String(report.compareCountry || report.country || "US").toUpperCase().padEnd(2, "X");
     buf[1] = cc.charCodeAt(0) & 0x7F;
     buf[2] = cc.charCodeAt(1) & 0x7F;
@@ -2411,12 +2413,12 @@
     dv.setInt8(5, Math.max(-120, Math.min(120, Math.round((report.etaAcq || 0) * 40))));
     for (let i = 0; i < 6; i++) {
       const th = Math.max(-3.5, Math.min(3.5, Number(report.theta6[i]) || 0));
-      dv.setInt16(6 + i * 2, Math.round(th * 1000), false);
+      dv.setInt16(6 + i * 2, Math.round(th * 8000), false);
     }
     for (let i = 0; i < 6; i++) {
       const rawSe = Number(report.se6[i]);
       const se = Math.max(0.15, Math.min(1.5, Number.isFinite(rawSe) ? rawSe : 0.45));
-      buf[18 + i] = Math.max(0, Math.min(255, Math.round((se - 0.15) / 0.0055)));
+      dv.setUint16(18 + i * 2, Math.round(se * 10000), false);
     }
     if (hasCov) {
       let k = 0;
@@ -2426,7 +2428,7 @@
           const sj = Math.max(0.15, Math.min(1.5, Number.isFinite(Number(report.se6[j])) ? Number(report.se6[j]) : 0.45));
           const denom = Math.max(1e-6, si * sj);
           const rij = Math.max(-0.99, Math.min(0.99, (Number(report.covPost6[i][j]) || 0) / denom));
-          dv.setInt8(24 + k, Math.round(rij * 100));
+          dv.setInt16(30 + k * 2, Math.round(rij * 10000), false);
           k++;
         }
       }
@@ -2437,7 +2439,7 @@
         const wB = Math.max(0.25, Math.min(3.0, Number(sw[pair * 2 + 1]) || 1.0));
         const nA = Math.max(0, Math.min(11, Math.round((wA - 0.25) / 0.25)));
         const nB = Math.max(0, Math.min(11, Math.round((wB - 0.25) / 0.25)));
-        buf[39 + pair] = ((nA & 0x0F) << 4) | (nB & 0x0F);
+        buf[60 + pair] = ((nA & 0x0F) << 4) | (nB & 0x0F);
       }
     }
     return "#r=" + bytesToBase64Url(buf);
@@ -2454,9 +2456,45 @@
     try {
       const rawBytes = base64UrlToBytes(raw);
       let theta6, se6, covPost6 = null, cCode, sal, salienceWeights = null, totalObs, hCode, etaAcq;
+      const isV2_60 = rawBytes.length === 60 && (rawBytes[0] & 0xF0) === 0xC0 && !(rawBytes[0] & 1);
+      const isV2_63 = rawBytes.length === 63 && (rawBytes[0] & 0xF0) === 0xC0 && Boolean(rawBytes[0] & 1);
       const isBinary39 = rawBytes.length === 39 && (rawBytes[0] & 0xF0) === 0x80 && !(rawBytes[0] & 1);
       const isBinary42 = rawBytes.length === 42 && (rawBytes[0] & 0xF0) === 0x80 && Boolean(rawBytes[0] & 1);
-      if (isBinary39 || isBinary42) {
+      if (isV2_60 || isV2_63) {
+        const dv = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+        hCode = (rawBytes[0] >> 2) & 3;
+        const hasCov = Boolean(rawBytes[0] & 2);
+        const rawCC = String.fromCharCode(rawBytes[1], rawBytes[2]).toUpperCase();
+        cCode = PARTIES_BY_COUNTRY[rawCC] ? rawCC : detectDefaultCountry();
+        totalObs = Math.max(0, Math.min(96, rawBytes[3]));
+        sal = CORE_DIMS.filter((_, i) => Boolean(rawBytes[4] & (1 << i))).slice(0, 3);
+        etaAcq = Math.max(-3, Math.min(3, dv.getInt8(5) / 40));
+        theta6 = Array.from({ length: 6 }, (_, i) => Math.max(-3.5, Math.min(3.5, dv.getInt16(6 + i * 2, false) / 8000)));
+        se6 = Array.from({ length: 6 }, (_, i) => Math.max(0.15, Math.min(1.5, dv.getUint16(18 + i * 2, false) / 10000)));
+        if (hasCov) {
+          const cand = Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => (i === j ? se6[i] * se6[i] : 0)));
+          let k = 0;
+          for (let i = 0; i < 6; i++) {
+            for (let j = i + 1; j < 6; j++) {
+              const rij = Math.max(-0.99, Math.min(0.99, dv.getInt16(30 + k * 2, false) / 10000));
+              const c = rij * se6[i] * se6[j];
+              cand[i][j] = c;
+              cand[j][i] = c;
+              k++;
+            }
+          }
+          if (isSymmetricPsd6(cand)) covPost6 = cand;
+        }
+        if (isV2_63) {
+          salienceWeights = [];
+          for (let pair = 0; pair < 3; pair++) {
+            const b = rawBytes[60 + pair];
+            const nA = Math.max(0, Math.min(11, (b >> 4) & 0x0F));
+            const nB = Math.max(0, Math.min(11, b & 0x0F));
+            salienceWeights.push(0.25 + nA * 0.25, 0.25 + nB * 0.25);
+          }
+        }
+      } else if (isBinary39 || isBinary42) {
         const dv = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
         hCode = (rawBytes[0] >> 2) & 3;
         const hasCov = Boolean(rawBytes[0] & 2);
@@ -3001,6 +3039,14 @@
     reader.readAsText(file);
   });
 
+  const chkShortcutsEl = document.getElementById("chk-shortcuts");
+  if (chkShortcutsEl) {
+    state.shortcutsEnabled = Boolean(chkShortcutsEl.checked);
+    chkShortcutsEl.addEventListener("change", (e) => {
+      state.shortcutsEnabled = Boolean(e.target.checked);
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.defaultPrevented) return;
     if (state.view !== "quiz") return;
@@ -3008,20 +3054,22 @@
     const tag = (document.activeElement && document.activeElement.tagName) || "";
     if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
     if (tag === "BUTTON" && e.key === "Enter") return;
-    if (["1", "2"].includes(e.key)) {
-      const m1Btn = document.querySelector(`#quiz-card button[data-m1s="${e.key}"]`);
-      if (m1Btn) { m1Btn.click(); return; }
-    }
-    const warmthBtns = document.querySelectorAll('#quiz-card button[data-v="10"]');
-    if (warmthBtns.length > 0) {
-      const mapped = (e.key === "t" || e.key === "T" || e.key === "+") ? "10" : (/^[0-9]$/.test(e.key) ? e.key : null);
-      if (mapped !== null) {
-        const btn = document.querySelector(`#quiz-card button[data-v="${mapped}"]`);
+    if (state.shortcutsEnabled) {
+      if (["1", "2"].includes(e.key)) {
+        const m1Btn = document.querySelector(`#quiz-card button[data-m1s="${e.key}"]`);
+        if (m1Btn) { m1Btn.click(); return; }
+      }
+      const warmthBtns = document.querySelectorAll('#quiz-card button[data-v="10"]');
+      if (warmthBtns.length > 0) {
+        const mapped = (e.key === "t" || e.key === "T" || e.key === "+") ? "10" : (/^[0-9]$/.test(e.key) ? e.key : null);
+        if (mapped !== null) {
+          const btn = document.querySelector(`#quiz-card button[data-v="${mapped}"]`);
+          if (btn) { btn.click(); return; }
+        }
+      } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
+        const btn = document.querySelector(`#quiz-card button[data-val="${e.key}"]`);
         if (btn) { btn.click(); return; }
       }
-    } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
-      const btn = document.querySelector(`#quiz-card button[data-val="${e.key}"]`);
-      if (btn) { btn.click(); return; }
     }
     if (e.key === "Enter" || e.key === "ArrowRight") {
       const nxt = document.getElementById("btn-quiz-next");
@@ -3029,6 +3077,13 @@
     } else if (e.key === "Backspace" || e.key === "ArrowLeft") {
       const prv = document.getElementById("btn-quiz-prev");
       if (prv && !prv.disabled) prv.click();
+    }
+  });
+
+  window.addEventListener("beforeunload", (e) => {
+    if (state.view === "quiz" && Object.keys(state.responses).length > 0) {
+      e.preventDefault();
+      e.returnValue = "";
     }
   });
 

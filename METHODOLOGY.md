@@ -1,6 +1,6 @@
-# Political Alignment Compass (GML-PAI v7.1.1) — Open Methodology & Reproducibility Specification
+# Political Alignment Compass (GML-PAI v7.2.0) — Open Methodology & Reproducibility Specification
 
-**Version:** GML-PAI v7.1.1  
+**Version:** GML-PAI v7.2.0  
 **Live Application:** `https://politicalaxis.pages.dev/`  
 **Production Data Bundle:** `gml_pai_v70_production_data.json`  
 **Verification Script:** `reproduce_v70_benchmarks.py`  
@@ -113,7 +113,7 @@ For a respondent with posterior $(\hat{\theta}, \Sigma_{\text{post}})$ and a can
    $$d_W^2(\hat{\theta}, p) = \sum_{k \in \mathcal{A}} w_k (\hat{\theta}_k - p_{v,k})^2, \qquad \text{Match}\% = 100 \cdot \exp\!\left(-\frac{d_W^2}{2\tau^2}\right), \quad \tau = 1.25$$
 4. **Full-Covariance 90% Confidence Intervals:** Letting $\Sigma_{\text{tot}} = \Sigma_{\text{post},\mathcal{A}} + \text{diag}(\text{SE}_{p,\mathcal{A}}^2)$ and $W = \text{diag}(w_{\mathcal{A}})$, the exact quadratic-form delta-method variance is:
    $$\text{Var}(d_W^2) = 4(\Delta^\top W)\Sigma_{\text{tot}}(W\Delta) + 2\,\text{tr}\!\left((W\Sigma_{\text{tot}})^2\right), \qquad \Delta = \hat{\theta}_{\mathcal{A}} - p_{v,\mathcal{A}}$$
-   yielding 90% similarity bounds $100 \cdot \exp\!\left(-\max(0,\, d_W^2 \pm 1.64485\,\sqrt{\text{Var}(d_W^2)}) / (2\tau^2)\right)$. This formulation avoids granting an artificial distance bonus to parties with high expert uncertainty while faithfully propagating both respondent and party uncertainty into the confidence interval.
+   yielding 90% similarity bounds $100 \cdot \exp\!\left(-\max(0,\, d_W^2 \pm 1.64485\,\sqrt{\text{Var}(d_W^2)}) / (2\tau^2)\right)$. This formulation avoids granting an artificial distance bonus to parties with high expert uncertainty while faithfully propagating both respondent and party uncertainty into the confidence interval. Because the plug-in distance intentionally retains finite respondent and expert-survey standard errors without subtracting an expected noise floor, an ideological twin with identical latent coordinates naturally caps near ~89.7% rather than piling up at 100%, visually reflecting irreducible measurement uncertainty.
 
 ### 3.2 Hybrid Archetype Posterior Probability Sampling
 
@@ -241,3 +241,12 @@ GML-PAI v7.0 is engineered for methodological transparency. Users and researcher
 - **Offline PWA, Accessibility & Global Search:** Added `/sw.js` (network-first static app-shell cache, zero user-data storage) and separate `icon-maskable-512.png` (`"purpose": "maskable"`), upgraded `#global-country-search` to match party abbreviations/full names and endonyms/non-Latin country names, fixed `#btn-salience-reset` clearing stale `salMask`, added WCAG 2.2 AA focus-visible contrast on `.bg-ink` containers, darkened hover borders (`>= 3.0:1`), formatted Radar SVG `<desc>` with percentage + signed $\theta$, and added full clickable DOIs/URLs for all survey and party data sources.
 
 - **v7.1.1 Hotfixes & Polish:** Fixed an in-place `.sort()` indexing bug in `classifyArchetype()` (`rankedArch.find(c => c.isBalanced)`), removed the duplicate `overflow-x: hidden` rule overriding `overflow-x: clip` in `styles.css`, added dark-mode `#1E1D1B` surface and button contrast overrides for `#res-shared-banner.bg-ink`, removed the 308-redirecting `/index.html` entry from `sw.js` `APP_SHELL`, added relevance-tier ranking (exact ISO-2 / party acronym / prefix first) plus native party aliases and an `aria-live="polite"` match counter to `#global-country-search`, and tuned the 7D MAP Snijders $l_z^*$ cutoff to `-1.40`.
+
+## 10. v7.2.0 Precision, Accessibility, CSS Architecture & Data-Hygiene Upgrades
+
+- **Higher-Precision `#r=` Share-Hash Quantization (`0xC0` v2 format):** Upgraded shareable URL encoding from 8-bit `se6`/`rij` and `0.001`-step `theta6` (`0x80`, 39/42 B) to `int16`/`uint16` (`0xC0`, 60/63 B; `0.000125` SD resolution on `theta6`, `0.0001` on `se6` and `covPost6` correlations), eliminating Monte Carlo archetype boundary flips on share-link reload while retaining full backward compatibility with legacy `0x80` and JSON `#r=` links.
+- **Accidental Mid-Quiz Refresh Guard (`beforeunload`):** Prompts before navigating away or pull-to-refreshing **only** while mid-quiz (`>= 1` answered item), preserving 100% zero-storage and zero-cookie privacy.
+- **WCAG 2.1.4 Single-Key Shortcut Toggle:** Added a `Keys (1–5)` toggle in the quiz footer (`#chk-shortcuts`) so voice-control users can disable single-character shortcuts (`1–5`, `0–9`, `t`, `+`) without affecting `Tab`, `Enter`, or Arrow navigation.
+- **CSS Custom Properties Dark-Mode Architecture:** Replaced 74 duplicated explicit/system dark-mode rules in `styles.css` with semantic CSS custom properties scoped strictly inside `@media screen` (preventing light/dark drift and print leakage) and pruned 4 unused utility classes.
+- **5-Axis Party Data Hygiene (`c6p: true`):** Nulled out placeholder `v[5]` coordinates (`null`) on all 160 legacy 5-axis V-Party v2 rows in `gml_pai_v70_production_data.json`, with explicit `Number.isFinite` radar guards in `app.js` and strict schema assertions in `reproduce_v70_benchmarks.py`.
+- **Service Worker Cache Bump:** Updated `sw.js` (`CACHE_NAME = "gml-pai-v7.2.0"`).

@@ -1,6 +1,6 @@
-/* Political Alignment Compass — Offline App-Shell Service Worker (v7.1.1)
+/* Political Alignment Compass — Offline App-Shell Service Worker (v7.2.0)
  * Strictly static same-origin cache; zero tracking, zero cookies, zero user-data storage. */
-const CACHE_NAME = "gml-pai-v7.1.1";
+const CACHE_NAME = "gml-pai-v7.2.0";
 const APP_SHELL = [
   "/",
   "/styles.css",
