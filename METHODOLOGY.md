@@ -1,6 +1,6 @@
-# Political Alignment Compass (GML-PAI v7.0) — Open Methodology & Reproducibility Specification
+# Political Alignment Compass (GML-PAI v7.1.0) — Open Methodology & Reproducibility Specification
 
-**Version:** GML-PAI v7.0  
+**Version:** GML-PAI v7.1.0  
 **Live Application:** `https://politicalaxis.pages.dev/`  
 **Production Data Bundle:** `gml_pai_v70_production_data.json`  
 **Verification Script:** `reproduce_v70_benchmarks.py`  
@@ -218,15 +218,24 @@ GML-PAI v7.0 is engineered for methodological transparency. Users and researcher
 ## 8. v7.0.4 Hardening, Uncertainty Propagation & Full Citations
 
 - **V-Party C5 Bridge Uncertainty Propagation:** All 399 V-Party v2 rows (`c5p: true`) carry propagated empirical OLS-bridge uncertainty in `se[4]`, computed as $\text{SE}_{C5,\text{bridged}} = \sqrt{\text{SE}_{\text{base}}^2 + 0.4300^2}$, where $0.4300$ is the empirical residual RMSE of the V-Party C5 bridge evaluated against the 406 ground-truth CHES parties ($r = 0.8362$).
-- **Regional CHES SE Fallbacks:** The 134 regional CHES rows (CHES 2020 Latin America, CHES 2022 Israel, CHES 2023 Canada) where item-level expert SDs are not published use median CHES Europe 2024 axis-level fallback SEs.
+- **Regional & European CHES SE Fallbacks:** The 134 CHES rows (127 regional CHES rows across Latin America 2020, Israel 2022, and Canada 2023 plus 7 CHES Europe 2024 rows) where item-level expert SDs are not published use median CHES Europe 2024 axis-level fallback SEs.
 - **Core + Pilot Reserve Pooling & Axis C5 Cross-Loading:** After the 6 polarity-balanced seed items, the 6D A-optimal CAT engine pools all 96 Tier 1 items (48 Core + 48 Pilot Reserve) with provisional pre-pilot IRT parameters. Axis C5 integrates hierarchy, meritocracy, and traditional-duty facets and exhibits moderate empirical cross-loading with C2 (global $r = -0.41$).
 - **10-Check Client-Side Anti-Gaming & Response Hygiene:** In addition to Snijders $l_z^*$, extreme straightlining ($\ge 12$ consecutive `1`/`2`/`4`/`5`), alternating bots, odd-even split-half consistency, and antonym contradiction, v7.0.4 enforces: (i) active skip-rate missingness (`HIGH_OFFSCALE_MISSINGNESS` $>30\%$), (ii) midpoint straightlining (`MIDPOINT_STRAIGHTLINING`: $\ge 12$ consecutive `3`s or $\ge 85\%$ `3`s over $\ge 18$ items), (iii) cyclic pattern detection (`CYCLIC_PATTERN_GAMING`: $\ge 80\%$ monotonic period-5 `1-2-3-4-5` / `5-4-3-2-1` transitions over $\ge 15$ items), and (iv) non-midpoint single-value dominance (`>=85%` over `>=18` items) and low-amplitude ABAB alternation (`oscRatio >= 0.88` over `>=16` items), (v) extreme acquiescence (`EXTREME_ACQUIESCENCE`: $|\eta_{\text{acq}}| \ge 2.0$ over $\ge 12$ items), and (vi) strictly in-memory rapid-speeding detection (`RAPID_SPEEDING_PATTERN`: median per-item latency $<700\text{ ms}$ over $\ge 12$ items via `performance.now()`, zero storage or telemetry).
 - **Percentile Tie-Run Midpoint & Covariance Symmetry:** `computeEmpiricalPercentile()` returns the midpoint of flat-plateau quantile tie runs $[k_{\text{lo}}, k_{\text{hi}}]$, eliminating cliff jumps; `isSymmetricPsd6(M)` explicitly verifies $|M_{ij} - M_{ji}| \le 10^{-6}$ before Cholesky decomposition.
 - **Complete License Attributions:** `parties` (CC BY-SA 4.0); `priors`, `percentiles`, and `archetype_shares` (CC BY-NC-SA 4.0); `supplemental_parties`, `items`, and `code` (All rights reserved, © 2026 Political Alignment Compass).
 - **Additional Formal Citations:**
   - Martínez-Gallardo, C., et al. (2022). *Chapel Hill Expert Survey — Latin America 2020*. Party Politics, `doi:10.1177/13540688221085429`.
-  - Rahat, G., et al. (2023). *Chapel Hill Expert Survey — Israel 2022*.
-  - Bakker, R., et al. (2024). *Chapel Hill Expert Survey — Canada 2023*.
+  - Rahat, G., et al. (2023). *Chapel Hill Expert Survey — Israel 2022* (`https://www.chesdata.eu/ches-israel`).
+  - Bakker, R., et al. (2024). *Chapel Hill Expert Survey — Canada 2023* (`https://www.chesdata.eu/ches-canada`).
   - Döring, H., & Regel, S. (2019). *Party Facts: A database of political parties worldwide*. Party Politics, `doi:10.1177/1354068818820671`.
-  - Döring, H., & Manow, P. (2024). *Parliaments and governments database (ParlGov)*.
-  - Afrobarometer Data (Rounds 8 & 9), Latinobarómetro (2020/2023), AmericasBarometer by LAPOP (2023), and Asian Barometer Survey (Wave 5).
+  - Döring, H., & Manow, P. (2024). *Parliaments and governments database (ParlGov)* (`https://www.parlgov.org/`).
+  - European Social Survey Round 10 (`doi:10.21338/NSD-ESS10-2020`) & Round 11 (`doi:10.21338/ess11e02_0`), Afrobarometer Data Rounds 8 & 9 (`https://www.afrobarometer.org/`), Latinobarómetro 2020/2023 (`https://www.latinobarometro.org/`), AmericasBarometer by LAPOP 2023 (`https://www.vanderbilt.edu/lapop/`), and Asian Barometer Survey Wave 5 (`https://www.asianbarometer.org/`).
+
+## 9. v7.1.0 Hardening, Strict CSP Split, Psychometric Calibrations & Readability Pass
+
+- **Zero-`'unsafe-inline'` Strict CSP Architecture:** Extracted `/styles.css` and `/app.js` as standalone static assets (keeping `#gml-pai-data` embedded in `index.html` with zero runtime `fetch()` calls), removed all 9 inline `style="..."` attributes in favor of CSS classes and CSSOM `applyDynamicBarStyles()`, and enforced `script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; object-src 'none'; upgrade-insecure-requests` in `_headers`.
+- **Plain-English ELI5 Rewrite (112/112 Items):** Rewrote all 112 `eli5` and `sides` boxes into neutral plain English (mean Flesch-Kincaid Grade Level reduced from **13.19** to **5.44**, max **8.39**, matching the Grade 5.60 item bank) and corrected `C1-R08` to explain private vs. state-owned commercial banking. Zero item prompts, polarities, or IRT parameters were modified.
+- **Exact 7D MAP Snijders $l_z^*$ Calibration:** Replaced the diagonal `dimCov[d] / dimInfo[d]` approximation with the exact $7 \times 7$ posterior-covariance projection $c = \Sigma_{\text{post}} \cdot \text{cov}_{\text{dim}}$ and updated the person-fit flag threshold from `-1.05` to the standard normal critical value `-1.96` (empirically verified 2.8% honest false-positive rate across 400 synthetic 36-item sessions).
+- **Salience-Weighted Balanced Centrist & Unified MC Posterior:** Made the Balanced Centrist gate salience-weighted (`wRms < 0.45 && wMaxAbs < 0.78`), included Balanced Centrist inside the 200-draw Cholesky Monte Carlo uncertainty posterior rather than short-circuiting to `primaryProb = 1.0`, unified the salience-weighted Euclidean distance metric across MC draws and tie-breakers, and documented the distinction between the 16-way forced partition (99.99% due to rounding) and the separate Balanced Centrist center exclusion zone (10.46%).
+- **Empirically Calibrated Adaptive Precision (`±0.48` SE):** Updated the Precision-Adaptive CAT stopping rule from `±0.42` to `±0.48` (empirically verified 28–48 items, median 34, 1.3% cap rate across 80 multi-region simulations).
+- **Offline PWA, Accessibility & Global Search:** Added `/sw.js` (network-first static app-shell cache, zero user-data storage) and separate `icon-maskable-512.png` (`"purpose": "maskable"`), upgraded `#global-country-search` to match party abbreviations/full names and endonyms/non-Latin country names, fixed `#btn-salience-reset` clearing stale `salMask`, added WCAG 2.2 AA focus-visible contrast on `.bg-ink` containers, darkened hover borders (`>= 3.0:1`), formatted Radar SVG `<desc>` with percentage + signed $\theta$, and added full clickable DOIs/URLs for all survey and party data sources.
