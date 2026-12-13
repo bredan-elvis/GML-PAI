@@ -437,7 +437,7 @@
     const antonymMismatch = diffs.length ? diffs.reduce((s, v) => s + v, 0) / diffs.length : null;
     const offscaleRate = offscaleCount / Math.max(nObs + offscaleCount, 1);
     const flags = [];
-    if (lzStar < -1.96) flags.push("LOW_PERSON_FIT_LZ_STAR");
+    if (lzStar < -1.40) flags.push("LOW_PERSON_FIT_LZ_STAR");
     if (longstring >= 12 || (raw.length >= 18 && nonMidMaxRate >= 0.85)) flags.push("STRAIGHTLINING_LONGSTRING");
     if (midLongstring >= 12 || (raw.length >= 18 && midRate >= 0.85)) flags.push("MIDPOINT_STRAIGHTLINING");
     if ((altRatio >= 0.65 && oscRatio >= 0.65) || altRatio >= 0.75 || (oscRatio >= 0.85 && meanStep >= 1.5 && raw.length >= 12) || (oscRatio >= 0.88 && raw.length >= 16)) {
@@ -873,9 +873,11 @@
     let top1 = rankedArch[0];
     let top2 = rankedArch[1];
     if (pointIsBalanced && !top1.isBalanced) {
-      const balEntry = candidates[BAL_IDX];
-      top2 = top1;
-      top1 = balEntry;
+      const balEntry = rankedArch.find(c => c.isBalanced);
+      if (balEntry) {
+        top2 = top1;
+        top1 = balEntry;
+      }
     }
 
     const hybrid = (top2 && top2.prob > 0 && (top1.prob - top2.prob) <= 0.15)
@@ -1607,27 +1609,69 @@
       GB: ["uk", "britain", "great britain", "england"], US: ["usa", "america", "united states of america"],
       TW: ["台灣", "臺灣"],
     };
+    const PARTY_ALIASES = {
+      FR: ["lfi", "la france insoumise", "melenchon", "mélenchon", "rn", "rassemblement national", "macron", "renaissance", "lrem", "lr", "ps"],
+      DE: ["afd", "cdu", "csu", "spd", "fdp", "grune", "grüne", "die linke", "bsw"],
+      GB: ["tories", "conservatives", "labour", "lib dems", "reform uk", "snp"],
+      US: ["gop", "republicans", "democrats", "dsa", "maga", "libertarian"],
+      IN: ["bjp", "inc", "congress", "aap", "aam aadmi", "cpim", "dmk", "tmc"],
+      ZA: ["anc", "da", "eff", "mk party", "ifp"],
+      JP: ["ldp", "cdp", "komeito", "jcp"],
+      BR: ["pt", "pl", "psdb", "psol", "bolsonaro", "lula"],
+      MX: ["morena", "pan", "pri", "mc"],
+      TR: ["akp", "chp", "mhp", "dem", "hdp", "iyi"],
+      IL: ["likud", "yesh atid", "shas"],
+      HU: ["fidesz", "tisza", "dk", "jobbik"],
+      TW: ["dpp", "kmt", "tpp"],
+      AU: ["labor", "alp", "coalition", "greens", "one nation", "teal"],
+      CA: ["liberals", "conservatives", "ndp", "bloc quebecois", "bloc québécois"],
+    };
     const normStr = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const q = normStr((state.globalSearch || "").trim());
     let candidateCodes = [];
     if (q) {
-      candidateCodes = Object.keys(PARTIES_BY_COUNTRY).filter(c => {
+      const scored = [];
+      for (const c of Object.keys(PARTIES_BY_COUNTRY)) {
         const name = normStr(DATA.iso2_names[c] || c);
-        if (name.includes(q) || c.toLowerCase() === q) return true;
-        const aliases = COUNTRY_ALIASES[c];
-        if (aliases && aliases.some(al => normStr(al).includes(q))) return true;
-        const empParties = PARTIES_BY_COUNTRY[c] || [];
-        if (empParties.some(p => normStr(p.p).includes(q) || normStr(p.full).includes(q))) return true;
-        const supParties = SUPPLEMENTAL_PARTIES[c] || [];
-        if (supParties.some(p => normStr(p.p).includes(q) || normStr(p.full).includes(q))) return true;
-        return false;
-      }).sort((a, b) => (DATA.iso2_names[a] || a).localeCompare(DATA.iso2_names[b] || b));
+        const cLow = c.toLowerCase();
+        const cAliases = (COUNTRY_ALIASES[c] || []).map(normStr);
+        const pAliases = (PARTY_ALIASES[c] || []).map(normStr);
+        const allParties = [...(PARTIES_BY_COUNTRY[c] || []), ...(SUPPLEMENTAL_PARTIES[c] || [])];
+        let rank = 99;
+        if (cLow === q || name === q || cAliases.includes(q)) rank = 0;
+        else if (allParties.some(p => normStr(p.p) === q) || pAliases.includes(q)) rank = 1;
+        else if (name.startsWith(q) || cAliases.some(al => al.startsWith(q))) rank = 2;
+        else if (allParties.some(p => normStr(p.p).startsWith(q) || normStr(p.full).startsWith(q)) || pAliases.some(al => al.startsWith(q))) rank = 3;
+        else if (
+          name.includes(q) ||
+          cAliases.some(al => al.includes(q)) ||
+          pAliases.some(al => al.includes(q)) ||
+          allParties.some(p => normStr(p.p).includes(q) || normStr(p.full).includes(q))
+        ) rank = 4;
+        if (rank < 99) scored.push({ c, rank, name });
+      }
+      scored.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.name.localeCompare(b.name)));
+      candidateCodes = scored.map(s => s.c);
     } else if (state.globalRegion === "ALL") {
       candidateCodes = FEATURED_GLOBAL_COUNTRIES.filter(c => PARTIES_BY_COUNTRY[c]);
     } else {
       candidateCodes = Object.keys(PARTIES_BY_COUNTRY)
         .filter(c => DATA.priors.iso2_to_region[c] === state.globalRegion || (PARTIES_BY_COUNTRY[c][0] && PARTIES_BY_COUNTRY[c][0].r === state.globalRegion))
         .sort((a, b) => (DATA.iso2_names[a] || a).localeCompare(DATA.iso2_names[b] || b));
+    }
+
+    const statusEl = document.getElementById("global-matches-status");
+    if (statusEl) {
+      if (candidateCodes.length > 18) {
+        statusEl.textContent = `Showing top 18 of ${candidateCodes.length} matching countries`;
+        statusEl.classList.remove("hidden");
+      } else if (q && candidateCodes.length > 0) {
+        statusEl.textContent = `${candidateCodes.length} matching ${candidateCodes.length === 1 ? "country" : "countries"}`;
+        statusEl.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "";
+        statusEl.classList.add("hidden");
+      }
     }
 
     const cards = candidateCodes.slice(0, 18).map(c => {

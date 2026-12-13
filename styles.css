@@ -388,7 +388,7 @@ select, input[type="text"], input[type="search"] { font-size: 16px; }
 /* === Responsive Breakpoints === */
 
 /* === Zero-Overlap Mobile & Responsive Hardening === */
-html, body { overflow-x: hidden; max-width: 100%; }
+html, body { overflow-x: clip; max-width: 100%; }
 .brand-title { display: none; }
 @media (min-width: 560px) {
   .brand-title { display: inline; }
@@ -607,8 +607,10 @@ details.editorial-drawer[open] .drawer-chev { transform: rotate(180deg); }
     :where(html[data-theme="dark"]) .bg-ink.text-white, :where(html[data-theme="dark"]) .bg-ink.text-alabaster, :where(html[data-theme="dark"]) .bg-ink .text-white, :where(html[data-theme="dark"]) .bg-ink .text-alabaster { color: #141413; }
     :where(html[data-theme="dark"]) .hover\:bg-stone-800:hover { background-color: #E7E5E0; color: #141413; }
     :where(html[data-theme="dark"]) .bg-ink .text-stone-300, :where(html[data-theme="dark"]) .bg-ink .text-stone-400 { color: #44403C; }
-    :where(html[data-theme="dark"]) #res-hero-card.bg-ink { background-color: #1E1D1B; color: #FAF8F5; border: 1px solid #7E7970; }
-    :where(html[data-theme="dark"]) #res-hero-card .text-white { color: #FAF8F5; }
+    :where(html[data-theme="dark"]) #res-hero-card.bg-ink, :where(html[data-theme="dark"]) #res-shared-banner.bg-ink { background-color: #1E1D1B; color: #FAF8F5; border: 1px solid #7E7970; }
+    :where(html[data-theme="dark"]) #res-hero-card .text-white, :where(html[data-theme="dark"]) #res-shared-banner .text-white { color: #FAF8F5; }
+    :where(html[data-theme="dark"]) #res-shared-banner #btn-compare-take-quiz { background-color: #FAF8F5; color: #141413; }
+    :where(html[data-theme="dark"]) #res-shared-banner #btn-compare-take-quiz:hover { background-color: #E7E5E0; }
     :where(html[data-theme="dark"]) #res-hero-card .text-stone-300, :where(html[data-theme="dark"]) #res-hero-card .text-stone-400 { color: #D6D3CD; }
     :where(html[data-theme="dark"]) #res-hero-card #btn-download-card { background-color: #FAF8F5; color: #141413; }
     :where(html[data-theme="dark"]) #res-hero-card #btn-download-card:hover { background-color: #E7E5E0; }
@@ -674,8 +676,10 @@ details.editorial-drawer[open] .drawer-chev { transform: rotate(180deg); }
     :where(html:not([data-theme="light"])) .bg-ink.text-white, :where(html:not([data-theme="light"])) .bg-ink.text-alabaster, :where(html:not([data-theme="light"])) .bg-ink .text-white, :where(html:not([data-theme="light"])) .bg-ink .text-alabaster { color: #141413; }
     :where(html:not([data-theme="light"])) .hover\:bg-stone-800:hover { background-color: #E7E5E0; color: #141413; }
     :where(html:not([data-theme="light"])) .bg-ink .text-stone-300, :where(html:not([data-theme="light"])) .bg-ink .text-stone-400 { color: #44403C; }
-    :where(html:not([data-theme="light"])) #res-hero-card.bg-ink { background-color: #1E1D1B; color: #FAF8F5; border: 1px solid #7E7970; }
-    :where(html:not([data-theme="light"])) #res-hero-card .text-white { color: #FAF8F5; }
+    :where(html:not([data-theme="light"])) #res-hero-card.bg-ink, :where(html:not([data-theme="light"])) #res-shared-banner.bg-ink { background-color: #1E1D1B; color: #FAF8F5; border: 1px solid #7E7970; }
+    :where(html:not([data-theme="light"])) #res-hero-card .text-white, :where(html:not([data-theme="light"])) #res-shared-banner .text-white { color: #FAF8F5; }
+    :where(html:not([data-theme="light"])) #res-shared-banner #btn-compare-take-quiz { background-color: #FAF8F5; color: #141413; }
+    :where(html:not([data-theme="light"])) #res-shared-banner #btn-compare-take-quiz:hover { background-color: #E7E5E0; }
     :where(html:not([data-theme="light"])) #res-hero-card .text-stone-300, :where(html:not([data-theme="light"])) #res-hero-card .text-stone-400 { color: #D6D3CD; }
     :where(html:not([data-theme="light"])) #res-hero-card #btn-download-card { background-color: #FAF8F5; color: #141413; }
     :where(html:not([data-theme="light"])) #res-hero-card #btn-download-card:hover { background-color: #E7E5E0; }
