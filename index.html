@@ -555,6 +555,60 @@
     }
 
 
+    /* === v7.0.1 Editorial Components (Sliders, Drawer, Utilities, Friend Overlay) === */
+    .h-64 { height: 16rem; }
+    .italic { font-style: italic; }
+    .min-h-\[38px\] { min-height: 38px; }
+    @media (min-width: 640px) {
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:col-span-6 { grid-column: span 6 / span 6; }
+    }
+    .sal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #8A867E;
+      outline: none;
+      cursor: pointer;
+    }
+    .sal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #141413;
+      border: 2px solid #FAF8F5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .sal-slider::-webkit-slider-thumb:hover { transform: scale(1.08); }
+    .sal-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #141413;
+      border: 2px solid #FAF8F5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    details.editorial-drawer > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.editorial-drawer > summary::-webkit-details-marker { display: none; }
+    details.editorial-drawer[open] .drawer-chev { transform: rotate(180deg); }
+    .drawer-chev { display: inline-block; transition: transform 0.2s ease; }
+    .bg-teal-50 { background-color: #F0FDFA; }
+    .text-teal-900 { color: #134E4A; }
+    .border-teal-300 { border-color: #5EEAD4; }
+
     /* === v6.8.1 Editorial Dark Mode (@media screen + :where zero-specificity, WCAG 2.1 AA) === */
     @media screen {
         :where(html[data-theme="dark"]), :where(html[data-theme="dark"]) body { background-color: #141413; color: #FAF8F5; color-scheme: dark; }
@@ -704,61 +758,6 @@
       :where(html[data-theme="dark"]) .text-teal-900 { color: #CCFBF1; }
       :where(html[data-theme="dark"]) .border-teal-300 { border-color: #2DD4BF; }
     }
-
-
-    /* === v7.0.1 Editorial Components (Sliders, Drawer, Utilities, Friend Overlay) === */
-    .h-64 { height: 16rem; }
-    .italic { font-style: italic; }
-    .min-h-\[38px\] { min-height: 38px; }
-    @media (min-width: 640px) {
-      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    @media (min-width: 768px) {
-      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      .md\:col-span-6 { grid-column: span 6 / span 6; }
-    }
-    .sal-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 9999px;
-      background: #8A867E;
-      outline: none;
-      cursor: pointer;
-    }
-    .sal-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background: #141413;
-      border: 2px solid #FAF8F5;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-    .sal-slider::-webkit-slider-thumb:hover { transform: scale(1.08); }
-    .sal-slider::-moz-range-thumb {
-      width: 24px;
-      height: 24px;
-      border-radius: 9999px;
-      background: #141413;
-      border: 2px solid #FAF8F5;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-    }
-    details.editorial-drawer > summary {
-      list-style: none;
-      cursor: pointer;
-    }
-    details.editorial-drawer > summary::-webkit-details-marker { display: none; }
-    details.editorial-drawer[open] .drawer-chev { transform: rotate(180deg); }
-    .drawer-chev { display: inline-block; transition: transform 0.2s ease; }
-    .bg-teal-50 { background-color: #F0FDFA; }
-    .text-teal-900 { color: #134E4A; }
-    .border-teal-300 { border-color: #5EEAD4; }
 
 @media print {
       @page { margin: 10mm 11mm; }
