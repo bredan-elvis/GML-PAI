@@ -2781,10 +2781,12 @@
         btn.addEventListener("keydown", (ev) => {
           if (ev.key === "ArrowRight" || ev.key === "ArrowDown") {
             ev.preventDefault();
+            ev.stopPropagation();
             const nextVal = Number(likertBtns[(bIdx + 1) % likertBtns.length].dataset.val);
             selectLikert(nextVal, { autoAdvance: false, focusVal: nextVal });
           } else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") {
             ev.preventDefault();
+            ev.stopPropagation();
             const prevVal = Number(likertBtns[(bIdx - 1 + likertBtns.length) % likertBtns.length].dataset.val);
             selectLikert(prevVal, { autoAdvance: false, focusVal: prevVal });
           }
@@ -4240,6 +4242,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented) return;
       if (state.view !== "quiz") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (document.activeElement && document.activeElement.tagName) || "";
